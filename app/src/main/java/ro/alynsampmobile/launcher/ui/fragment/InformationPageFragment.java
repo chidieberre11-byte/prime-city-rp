@@ -1,79 +1,139 @@
 package ro.alynsampmobile.launcher.ui.fragment;
 
-import android.content.Intent;
-import android.net.Uri;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.joom.paranoid.Obfuscate;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import ro.alynsampmobile.launcher.R;
-import ro.alynsampmobile.launcher.databinding.FragmentInformationPageBinding;
-import ro.alynsampmobile.launcher.ui.adapter.PreviewAdapter;
-import ro.alynsampmobile.launcher.utils.Utils;
-
 @Obfuscate
 public class InformationPageFragment extends Fragment {
-    private FragmentInformationPageBinding binding;
-    private RecyclerView recyclerView;
-    private PreviewAdapter adapter;
-    private List<PreviewAdapter.PreviewItem> itemList = new ArrayList<>();
+
+    private TextView playerName;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        binding = FragmentInformationPageBinding.inflate(inflater, container, false);
-        View view = binding.getRoot();
+        FrameLayout root = new FrameLayout(requireContext());
 
-        ImageView discord = binding.iconDiscord;
-        ImageView website = binding.iconWebsite;
-        ImageView github = binding.iconGithub;
-        ImageView changelogs = binding.iconChangelogs;
+        // Dark premium background, no image
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        Color.parseColor("#050505"),
+                        Color.parseColor("#141414"),
+                        Color.parseColor("#2A2100")
+                }
+        );
+        root.setBackground(bg);
 
-        discord.setOnClickListener(v -> openUrl(Utils.discord));
-        website.setOnClickListener(v -> openUrl(Utils.web));
-        github.setOnClickListener(v -> openUrl(Utils.github));
-        changelogs.setOnClickListener(v -> new AlertDialog.Builder(requireActivity()).setTitle("Changelog:").setMessage(Utils.getChangelog()).setPositiveButton("OK", (dialog, which) -> dialog.dismiss()).show());
+        LinearLayout left = new LinearLayout(requireContext());
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setPadding(48, 36, 48, 36);
 
-        recyclerView = view.findViewById(R.id.recyclerView);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
-        recyclerView.setHasFixedSize(true);
+        TextView crown = new TextView(requireContext());
+        crown.setText("♛");
+        crown.setTextColor(Color.parseColor("#FFC400"));
+        crown.setTextSize(34);
+        left.addView(crown);
 
-        Utils.fetchPreviews(new Utils.PreviewCallback() {
-            @Override
-            public void onSuccess(List<PreviewAdapter.PreviewItem> previews) {
-                itemList = previews;
-                adapter = new PreviewAdapter(itemList);
-                recyclerView.setAdapter(adapter);
-            }
+        TextView title = new TextView(requireContext());
+        title.setText("PRIME CITY");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(42);
+        title.setTypeface(null, Typeface.BOLD);
+        left.addView(title);
 
-            @Override
-            public void onError(Exception e) {
-                e.printStackTrace();
-            }
-        });
+        TextView title2 = new TextView(requireContext());
+        title2.setText("ROLEPLAY");
+        title2.setTextColor(Color.parseColor("#FFC400"));
+        title2.setTextSize(42);
+        title2.setTypeface(null, Typeface.BOLD);
+        left.addView(title2);
 
-        return view;
+        TextView sub = new TextView(requireContext());
+        sub.setText("Your city. Your story. Your rules.");
+        sub.setTextColor(Color.parseColor("#CCCCCC"));
+        sub.setTextSize(15);
+        sub.setPadding(0, 12, 0, 28);
+        left.addView(sub);
+
+        String nick = requireActivity()
+                .getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                .getString("nick_name", "");
+
+        playerName = new TextView(requireContext());
+        playerName.setText(nick.isEmpty() ? "Tap to set player name" : nick);
+        playerName.setTextColor(Color.BLACK);
+        playerName.setTextSize(16);
+        playerName.setTypeface(null, Typeface.BOLD);
+        playerName.setGravity(Gravity.CENTER);
+        playerName.setPadding(28, 16, 28, 16);
+
+        GradientDrawable nameBg = new GradientDrawable();
+        nameBg.setColor(Color.parseColor("#FFC400"));
+        nameBg.setCornerRadius(35f);
+        playerName.setBackground(nameBg);
+        playerName.setOnClickListener(v -> askNickname());
+
+        LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
+                420,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        playerName.setLayoutParams(nameParams);
+        left.addView(playerName);
+
+        FrameLayout.LayoutParams leftParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        leftParams.gravity = Gravity.CENTER_VERTICAL | Gravity.START;
+        root.addView(left, leftParams);
+
+        return root;
     }
 
-    private void openUrl(String url) {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        startActivity(intent);
-    }
+    private void askNickname() {
+        EditText input = new EditText(requireContext());
+        input.setHint("Example: Destiny_Chinaza");
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
+        String nick = requireActivity()
+                .getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                .getString("nick_name", "");
+        input.setText(nick);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Player Name")
+                .setView(input)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    String name = input.getText().toString().trim().replace(" ", "_");
+                    if (name.isEmpty() || name.length() > 24) {
+                        Toast.makeText(requireContext(), "Name must be 1 to 24 characters", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    requireActivity()
+                            .getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                            .edit()
+                            .putString("nick_name", name)
+                            .apply();
+                    if (playerName != null) {
+                        playerName.setText(name);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }
