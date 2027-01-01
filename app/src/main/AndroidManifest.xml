@@ -71,17 +71,20 @@
 
         <activity
             android:name="ro.alynsampmobile.launcher.MainActivity"
-            android:screenOrientation="portrait"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan" />
 
         <activity
             android:name="ro.alynsampmobile.launcher.UpdateActivity"
-            android:screenOrientation="portrait" />
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:screenOrientation="sensorLandscape" />
 
         <activity
             android:name="ro.alynsampmobile.launcher.SplashActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:screenOrientation="sensorLandscape">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
