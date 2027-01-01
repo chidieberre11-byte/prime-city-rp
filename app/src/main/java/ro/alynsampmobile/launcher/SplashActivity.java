@@ -5,7 +5,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.net.Uri;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
 import android.os.Handler;
@@ -23,7 +22,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.applovin.sdk.AppLovinSdk;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textview.MaterialTextView;
 import com.joom.paranoid.Obfuscate;
 
@@ -51,6 +49,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     GLSurfaceView glSurfaceView;
 
     Logcat logcat;
+    private boolean startedMain = false;
 
     private final ServiceConnection mConnection = new ServiceConnection() {
         @Override
@@ -96,7 +95,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         glSurfaceView = findViewById(R.id.surface);
         glSurfaceView.setRenderer(this);
 
-        Toast.makeText(this, "Alyn SA-MP Mobile v" + BuildConfig.VERSION_NAME, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "PRIME CITY RP", Toast.LENGTH_SHORT).show();
 
         if (EasyPermissions.hasPermissions(this, permissions)) {
             startApp();
@@ -109,10 +108,11 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     protected void onDestroy() {
         super.onDestroy();
         if (mService != null) {
-            unbindService(mConnection);
+            try {
+                unbindService(mConnection);
+            } catch (Exception ignored) {
+            }
         }
-        dismissDialog();
-        //logcat.stop();
     }
 
     @Override
@@ -131,65 +131,49 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     @Override
     public void onPermissionsDenied(int requestCode, @NonNull List<String> list) {
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            // Toast.makeText(this, "App permissions not granted! (try to give from app settings)", Toast.LENGTH_LONG).show();
             startApp();
         }
     }
 
-    private AlertDialog filesSelectionDialog;
-
     private void startApp() {
         if (!Utils.isOnline(this)) {
-            // dialog
             new AlertDialog.Builder(this)
                     .setTitle("No internet connection!")
                     .setMessage("Please connect to the internet and try again.")
                     .setPositiveButton("Retry", (dialog, which) -> {
                         dialog.dismiss();
                         startApp();
-                    }).setNegativeButton("Offline Mode", (dialog, which) -> {
-                        AlertDialog alertDialog = new AlertDialog.Builder(this)
-                                .setTitle(R.string.offline_mode)
-                                .setMessage("Are you sure you want to start the game in offline mode?")
-                                .setPositiveButton("Yes", (dialog2, which2) -> {
-                                    getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("offline_mode", true).apply();
-                                    // start game
-                                    try {
-                                        Intent intent = new Intent(this, ro.alynsampmobile.game.SAMP.class);
-                                        intent.putExtra("extra_check", "alynsampmobile1337");
-                                        startActivity(intent);
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
-                                    }
-                                })
-                                .setNegativeButton("No", null)
-                                .create();
-                        alertDialog.show();
+                    }).setNegativeButton("Enter Menu", (dialog, which) -> {
+                        startMain();
                     }).setCancelable(false).show();
             return;
         }
 
         getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putString("files_type", "standard").apply();
-        new Handler().postDelayed(() -> bindService(new Intent(this, UpdateService.class), mConnection, Context.BIND_AUTO_CREATE), 1000);
-    }
+        new Handler().postDelayed(() -> {
+            try {
+                bindService(new Intent(this, UpdateService.class), mConnection, Context.BIND_AUTO_CREATE);
+            } catch (Exception e) {
+                startMain();
+            }
+        }, 1000);
 
-    private void dismissDialog() {
-        if (filesSelectionDialog != null && filesSelectionDialog.isShowing()) {
-            filesSelectionDialog.dismiss();
-            filesSelectionDialog = null;
-        }
+        // Safety: if update check is slow, enter menu anyway after 5 seconds
+        new Handler().postDelayed(this::startMain, 5000);
     }
 
     private void startMain() {
-        if (!isFinishing()) {
-            try {
-                Intent intent = new Intent(SplashActivity.this, MainActivity.class);
-                intent.putExtra("extra_check", "alynsampmobile1337");
-                startActivity(intent);
-                finish();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+        if (startedMain || isFinishing()) {
+            return;
+        }
+        startedMain = true;
+        try {
+            Intent intent = new Intent(SplashActivity.this, MainActivity.class);
+            intent.putExtra("extra_check", "alynsampmobile1337");
+            startActivity(intent);
+            finish();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -210,14 +194,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         } else {
             type = Utils.GPUType.ETC;
         }
-
-        /*if (extensions.contains("pvr")) {
-            type = Utils.GPUType.PVR;
-        } else if (extensions.contains("dxt")) {
-            type = Utils.GPUType.DXT;
-        } else {
-            type = Utils.GPUType.ETC;
-        }*/
 
         Utils.GPU_TYPE = type;
         Log.i("SplashActivity", "GPU_TYPE: " + Utils.GPU_TYPE.name());
@@ -241,8 +217,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     }
 
     public void checkUpdate() {
-        // Log.i("SplashActivity", "checkUpdate");
-
         Message obtain = Message.obtain(null, 0);
         obtain.replyTo = mMessenger;
 
@@ -250,6 +224,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
             mService.send(obtain);
         } catch (RemoteException e) {
             e.printStackTrace();
+            startMain();
         }
     }
 
@@ -262,50 +237,25 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                 if (updateStatus == UpdateActivity.UpdateStatus.Undefined) {
                     Message obtain = Message.obtain(null, 5);
                     obtain.replyTo = mMessenger;
-                    Messenger messenger = mService;
                     try {
-                        messenger.send(obtain);
+                        mService.send(obtain);
                     } catch (RemoteException e) {
                         e.printStackTrace();
+                        startMain();
                     }
                 } else if (updateStatus == UpdateActivity.UpdateStatus.CheckUpdate) {
                     Message obtain2 = Message.obtain(null, 4);
                     obtain2.replyTo = mMessenger;
-                    Messenger messenger = mService;
                     try {
-                        messenger.send(obtain2);
+                        mService.send(obtain2);
                     } catch (RemoteException e2) {
                         e2.printStackTrace();
+                        startMain();
                     }
                 }
             } else if (i == 5) {
-                UpdateActivity.GameStatus gameStatus = UpdateActivity.GameStatus.valueOf(message.getData().getString("status", ""));
-                Log.i("SplashActivity", "gameStatus = " + gameStatus);
-
-                if (!Utils.appStatus()) {
-                    Utils.showAppStatusWarning(SplashActivity.this);
-                }
-
-                if (gameStatus == UpdateActivity.GameStatus.GameFilesUpdateRequired) {
-                    try {
-                        new AlertDialog.Builder(SplashActivity.this)
-                                .setTitle("Game Data:")
-                                .setMessage("Data game GTA SA perlu diunduh/diperbarui agar game berjalan normal. Unduh data game sekarang?")
-                                .setPositiveButton("Unduh Data", (dialog, which) -> {
-                                    Intent intent = new Intent(SplashActivity.this, UpdateActivity.class);
-                                    intent.putExtra("mode", UpdateActivity.UpdateMode.GameUpdate.name());
-                                    startActivity(intent);
-                                    finish();
-                                }).setNegativeButton("Lewati (Masuk Menu)", (dialog, which) -> {
-                                    startMain();
-                                }).setCancelable(false).show();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        startMain();
-                    }
-                } else {
-                    startMain();
-                }
+                // Skip download popup, enter main menu directly
+                startMain();
             }
         }
     }
