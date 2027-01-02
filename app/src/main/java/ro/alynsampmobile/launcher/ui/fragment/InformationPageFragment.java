@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -42,14 +44,6 @@ public class InformationPageFragment extends Fragment {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
 
-    private ImageView image(int res, int widthDp, int heightDp) {
-        ImageView v = new ImageView(getContext());
-        v.setImageResource(res);
-        v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setLayoutParams(new FrameLayout.LayoutParams(dp(widthDp), dp(heightDp)));
-        return v;
-    }
-
     private FrameLayout.LayoutParams at(int gravity, int left, int top, int right, int bottom) {
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -70,6 +64,24 @@ public class InformationPageFragment extends Fragment {
         });
     }
 
+    private TextView text(String value, int size, int color) {
+        TextView t = new TextView(getContext());
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setShadowLayer(6, 0, 2, Color.BLACK);
+        return t;
+    }
+
+    private GradientDrawable shape(int color, int radius, int strokeColor) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(radius));
+        if (strokeColor != 0) g.setStroke(dp(1), strokeColor);
+        return g;
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         FrameLayout root = new FrameLayout(getContext());
@@ -86,41 +98,37 @@ public class InformationPageFragment extends Fragment {
         root.addView(shade, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ImageView logo = image(R.drawable.prime_logo, 300, 54);
-        root.addView(logo, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 6, 0, 0));
+        TextView logo = text("PRIME CITY RP", 30, Color.rgb(255, 193, 7));
+        root.addView(logo, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 8, 0, 0));
 
         String nick = requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
                 .getString("nick_name", "");
-        playerName = new TextView(getContext());
-        playerName.setText(nick.isEmpty() ? "Tap to set name" : nick);
-        playerName.setTextColor(Color.WHITE);
-        playerName.setTextSize(16);
-        playerName.setTypeface(null, android.graphics.Typeface.BOLD);
-        playerName.setShadowLayer(6, 0, 2, Color.BLACK);
+        playerName = text(nick.isEmpty() ? "Tap to set name" : nick, 16, Color.WHITE);
         playerName.setOnClickListener(v -> askNickname(null));
         root.addView(playerName, at(Gravity.TOP | Gravity.START, 14, 14, 0, 0));
 
-        ImageView edit = image(R.drawable.prime_edit, 30, 30);
+        TextView edit = text("✎", 22, Color.WHITE);
         edit.setOnClickListener(v -> askNickname(null));
-        root.addView(edit, at(Gravity.TOP | Gravity.START, 14, 40, 0, 0));
+        root.addView(edit, at(Gravity.TOP | Gravity.START, 14, 38, 0, 0));
 
-        ImageView menu = image(R.drawable.prime_menu, 118, 56);
+        TextView menu = text("⚙  Menu", 15, Color.WHITE);
+        menu.setPadding(dp(16), dp(9), dp(16), dp(9));
+        menu.setBackground(shape(Color.argb(170, 10, 10, 20), 20, Color.rgb(212, 175, 55)));
         pressEffect(menu);
         menu.setOnClickListener(v -> getParentFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, new SettingsPageFragment())
                 .setReorderingAllowed(true)
                 .addToBackStack(null)
                 .commit());
-        root.addView(menu, at(Gravity.TOP | Gravity.END, 0, 8, 10, 0));
+        root.addView(menu, at(Gravity.TOP | Gravity.END, 0, 10, 12, 0));
 
         LinearLayout social = new LinearLayout(getContext());
         social.setOrientation(LinearLayout.VERTICAL);
-        int[] icons = {R.drawable.prime_telegram, R.drawable.prime_discord,
-                R.drawable.prime_youtube, R.drawable.prime_website_icon};
-        for (int icon : icons) {
-            ImageView iv = new ImageView(getContext());
-            iv.setImageResource(icon);
-            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        String[] icons = {"✈", "D", "▶", "◎"};
+        for (String icon : icons) {
+            TextView iv = text(icon, 19, Color.WHITE);
+            iv.setGravity(Gravity.CENTER);
+            iv.setBackground(shape(Color.argb(170, 10, 10, 20), 23, Color.rgb(212, 175, 55)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(46), dp(46));
             lp.setMargins(0, dp(4), 0, dp(4));
             iv.setLayoutParams(lp);
@@ -130,8 +138,11 @@ public class InformationPageFragment extends Fragment {
         }
         root.addView(social, at(Gravity.START | Gravity.CENTER_VERTICAL, 10, 30, 0, 0));
 
-        ImageView news = image(R.drawable.prime_city_news, 300, 66);
-        root.addView(news, at(Gravity.BOTTOM | Gravity.START, 10, 0, 0, 10));
+        LinearLayout news = new LinearLayout(getContext());
+        news.setOrientation(LinearLayout.VERTICAL);
+        news.addView(text("CITY NEWS", 13, Color.rgb(255, 193, 7)));
+        news.addView(text("Welcome to Prime City Roleplay!", 13, Color.WHITE));
+        root.addView(news, at(Gravity.BOTTOM | Gravity.START, 14, 0, 0, 14));
 
         LinearLayout right = new LinearLayout(getContext());
         right.setOrientation(LinearLayout.VERTICAL);
@@ -140,9 +151,8 @@ public class InformationPageFragment extends Fragment {
         ImageView download = button(R.drawable.btn_download, 215, 46);
         download.setOnClickListener(v -> {
             try {
-                Intent intent = new Intent(requireActivity(),
-                        Class.forName("ro.alynsampmobile.launcher.UpdateActivity"));
-                startActivity(intent);
+                startActivity(new Intent(requireActivity(),
+                        Class.forName("ro.alynsampmobile.launcher.UpdateActivity")));
             } catch (Exception e) {
                 Toast.makeText(getContext(), "Download resources is not available", Toast.LENGTH_LONG).show();
             }
@@ -156,12 +166,7 @@ public class InformationPageFragment extends Fragment {
         FrameLayout serverBox = new FrameLayout(getContext());
         serverImage = button(R.drawable.btn_server, 215, 42);
         serverBox.addView(serverImage);
-        serverStatus = new TextView(getContext());
-        serverStatus.setText("");
-        serverStatus.setTextColor(Color.WHITE);
-        serverStatus.setTextSize(11);
-        serverStatus.setTypeface(null, android.graphics.Typeface.BOLD);
-        serverStatus.setShadowLayer(5, 0, 2, Color.BLACK);
+        serverStatus = text("", 11, Color.WHITE);
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
@@ -270,18 +275,14 @@ public class InformationPageFragment extends Fragment {
         edit.putString("port", SERVER_PORT);
         edit.putString("password", "");
         edit.apply();
-
         requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
                 .edit().putBoolean("offline_mode", false).apply();
-
         Utils.saveSettings(requireActivity());
-
         try {
             Intent intent = new Intent(requireActivity(), ro.alynsampmobile.game.SAMP.class);
             intent.putExtra("extra_check", "alynsampmobile1337");
             requireActivity().startActivity(intent);
         } catch (Exception e) {
-            e.printStackTrace();
             Toast.makeText(getContext(), "Game files not downloaded yet. Tap DOWNLOAD RESOURCES first.", Toast.LENGTH_LONG).show();
         }
     }
@@ -295,9 +296,7 @@ public class InformationPageFragment extends Fragment {
                     String text = "Players: " + info[1] + " / " + info[2];
                     if (getActivity() != null) {
                         getActivity().runOnUiThread(() -> {
-                            if (serverImage != null) {
-                                serverImage.setImageResource(R.drawable.btn_server_online);
-                            }
+                            if (serverImage != null) serverImage.setImageResource(R.drawable.btn_server_online);
                             if (serverStatus != null) serverStatus.setText(text);
                         });
                     }
