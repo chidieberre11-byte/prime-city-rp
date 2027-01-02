@@ -103,7 +103,7 @@ public class InformationPageFragment extends Fragment {
         root.addView(shade, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ImageView logo = image(R.drawable.prime_city_logo, 170, 170);
+        ImageView logo = image(R.drawable.prime_logo, 170, 170);
         root.addView(logo, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 2, 0, 0));
 
         loginButton = text(isLoggedIn() ? account().getString("username", "PLAYER") : "LOGIN", 15, Color.WHITE);
@@ -117,18 +117,20 @@ public class InformationPageFragment extends Fragment {
         ready.setBackground(box(Color.argb(170, 10, 10, 10), 8, 1));
         root.addView(ready, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 172, 0, 0));
 
-        ImageView menu = image(R.drawable.prime_menu, 118, 56);
+        TextView menu = text("MENU", 15, Color.WHITE);
+        menu.setPadding(dp(18), dp(9), dp(18), dp(9));
+        menu.setBackground(box(Color.argb(190, 15, 10, 25), 10, 2));
         menu.setOnClickListener(v -> getParentFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, new SettingsPageFragment())
                 .setReorderingAllowed(true)
                 .addToBackStack(null)
                 .commit());
-        root.addView(menu, at(Gravity.TOP | Gravity.END, 0, 8, 10, 0));
+        root.addView(menu, at(Gravity.TOP | Gravity.END, 0, 14, 14, 0));
 
         LinearLayout social = new LinearLayout(getContext());
         social.setOrientation(LinearLayout.VERTICAL);
-        int[] icons = {R.drawable.prime_telegram, R.drawable.prime_discord,
-                R.drawable.prime_youtube, R.drawable.prime_website_icon};
+        int[] icons = {R.drawable.icon_discord, R.drawable.ic_website,
+                R.drawable.icon_settings, R.drawable.icon_server};
         for (int icon : icons) {
             ImageView iv = new ImageView(getContext());
             iv.setImageResource(icon);
@@ -141,14 +143,17 @@ public class InformationPageFragment extends Fragment {
         }
         root.addView(social, at(Gravity.START | Gravity.CENTER_VERTICAL, 10, 30, 0, 0));
 
-        ImageView news = image(R.drawable.prime_city_news, 300, 66);
+        TextView news = text("CITY NEWS\nPrime City RP is coming. Stay ready.", 13, Color.WHITE);
+        news.setGravity(Gravity.START);
+        news.setPadding(dp(14), dp(10), dp(14), dp(10));
+        news.setBackground(box(Color.argb(190, 12, 8, 24), 12, 2));
         root.addView(news, at(Gravity.BOTTOM | Gravity.START, 10, 0, 0, 10));
 
         LinearLayout right = new LinearLayout(getContext());
         right.setOrientation(LinearLayout.VERTICAL);
         right.setGravity(Gravity.END);
 
-        ImageView download = button(R.drawable.prime_download, 230, 58);
+        ImageView download = button(R.drawable.btn_download, 230, 58);
         download.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(requireActivity(),
@@ -159,12 +164,12 @@ public class InformationPageFragment extends Fragment {
         });
         right.addView(download);
 
-        ImageView coin = button(R.drawable.prime_coin_shop, 230, 58);
+        ImageView coin = button(R.drawable.btn_coin, 230, 58);
         coin.setOnClickListener(v -> Toast.makeText(getContext(), "Coin Shop coming soon", Toast.LENGTH_SHORT).show());
         right.addView(coin);
 
         FrameLayout serverBox = new FrameLayout(getContext());
-        serverBox.addView(button(R.drawable.prime_server_offline, 230, 58));
+        serverBox.addView(button(R.drawable.btn_server, 230, 58));
         serverStatus = text("", 11, Color.WHITE);
         serverStatus.setShadowLayer(5, 0, 2, Color.BLACK);
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(
@@ -174,7 +179,7 @@ public class InformationPageFragment extends Fragment {
         serverBox.addView(serverStatus, sp);
         right.addView(serverBox);
 
-        ImageView play = button(R.drawable.prime_play, 250, 64);
+        ImageView play = button(R.drawable.btn_play, 250, 64);
         play.setOnClickListener(v -> playGame());
         right.addView(play);
 
@@ -213,14 +218,13 @@ public class InformationPageFragment extends Fragment {
         panel.setBackground(box(Color.argb(242, 12, 8, 24), 18, 2));
 
         ImageView logo = new ImageView(getContext());
-        logo.setImageResource(R.drawable.prime_city_logo);
+        logo.setImageResource(R.drawable.prime_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setLayoutParams(new LinearLayout.LayoutParams(dp(110), dp(110)));
         panel.addView(logo);
 
         if (!message.isEmpty()) {
-            TextView msg = text(message, 13, GOLD);
-            panel.addView(msg);
+            panel.addView(text(message, 13, GOLD));
         }
 
         LinearLayout tabs = new LinearLayout(getContext());
