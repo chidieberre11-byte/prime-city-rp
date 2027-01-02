@@ -103,7 +103,7 @@ public class InformationPageFragment extends Fragment {
         root.addView(shade, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ImageView logo = image(R.drawable.prime_logo, 170, 170);
+        ImageView logo = image(R.drawable.prime_logo, 115, 115);
         root.addView(logo, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 2, 0, 0));
 
         loginButton = text(isLoggedIn() ? account().getString("username", "PLAYER") : "LOGIN", 15, Color.WHITE);
@@ -115,7 +115,7 @@ public class InformationPageFragment extends Fragment {
         TextView ready = text("GAME DATA READY", 12, GOLD);
         ready.setPadding(dp(12), dp(6), dp(12), dp(6));
         ready.setBackground(box(Color.argb(170, 10, 10, 10), 8, 1));
-        root.addView(ready, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 172, 0, 0));
+        root.addView(ready, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 118, 0, 0));
 
         TextView menu = text("MENU", 15, Color.WHITE);
         menu.setPadding(dp(18), dp(9), dp(18), dp(9));
@@ -220,7 +220,7 @@ public class InformationPageFragment extends Fragment {
         ImageView logo = new ImageView(getContext());
         logo.setImageResource(R.drawable.prime_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        logo.setLayoutParams(new LinearLayout.LayoutParams(dp(110), dp(110)));
+        logo.setLayoutParams(new LinearLayout.LayoutParams(dp(85), dp(85)));
         panel.addView(logo);
 
         if (!message.isEmpty()) {
