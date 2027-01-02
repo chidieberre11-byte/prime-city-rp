@@ -33,7 +33,7 @@ public class ServersPageFragment extends Fragment {
 
     private static final String SERVER_HOST = "188.127.241.74";
     private static final String SERVER_PORT = "2712";
-    private static final String DISCORD_LINK = "https://discord.gg/UXfdpv5dE";
+    private static final String CHAT_LINK = "https://discord.gg/UXfdpv5dE";
 
     private TextView loginLabel;
     private TextView serverLabel;
@@ -72,10 +72,12 @@ public class ServersPageFragment extends Fragment {
     private void press(View v) {
         v.setOnTouchListener((view, e) -> {
             if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                view.setScaleX(0.94f); view.setScaleY(0.94f);
+                view.setScaleX(0.94f);
+                view.setScaleY(0.94f);
             } else if (e.getAction() == android.view.MotionEvent.ACTION_UP
                     || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
-                view.setScaleX(1f); view.setScaleY(1f);
+                view.setScaleX(1f);
+                view.setScaleY(1f);
             }
             return false;
         });
@@ -90,8 +92,7 @@ public class ServersPageFragment extends Fragment {
         p.setMargins(dp(5), 0, dp(5), 0);
         box.setLayoutParams(p);
         box.addView(text(icon, 22, Color.WHITE));
-        TextView l = text(label, 9, Color.WHITE);
-        box.addView(l);
+        box.addView(text(label, 9, Color.WHITE));
         press(box);
         return box;
     }
@@ -111,13 +112,12 @@ public class ServersPageFragment extends Fragment {
         root.addView(shade, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Logo top center
         LinearLayout logoBox = new LinearLayout(getContext());
         logoBox.setOrientation(LinearLayout.VERTICAL);
         logoBox.setGravity(Gravity.CENTER);
         logoBox.addView(text("PRIME CITY RP", 34, Color.rgb(255, 215, 90)));
         logoBox.addView(text("R O L E P L A Y", 12, Color.WHITE));
-        TextView ready = text("●  GAME DATA READY", 11, Color.rgb(255, 215, 90));
+        TextView ready = text("GAME DATA READY", 11, Color.rgb(255, 215, 90));
         ready.setBackground(glass(20, Color.argb(170, 0, 0, 0), Color.rgb(212, 175, 55)));
         ready.setPadding(dp(14), dp(4), dp(14), dp(4));
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
@@ -127,43 +127,39 @@ public class ServersPageFragment extends Fragment {
         logoBox.addView(ready);
         root.addView(logoBox, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 10, 0, 0));
 
-        // LOGIN top left
         String nick = prefs().getString("nick_name", "");
         boolean logged = prefs().getBoolean("prime_logged_in", false);
-        loginLabel = text("♙  " + (logged && !nick.isEmpty() ? nick.toUpperCase() : "LOGIN"), 14, Color.WHITE);
+        loginLabel = text(logged && !nick.isEmpty() ? nick.toUpperCase() : "LOGIN", 14, Color.WHITE);
         loginLabel.setBackground(glass(24, Color.argb(190, 10, 10, 18), Color.argb(140, 255, 255, 255)));
         loginLabel.setPadding(dp(18), dp(10), dp(18), dp(10));
         loginLabel.setOnClickListener(v -> showLogin(null));
         press(loginLabel);
         root.addView(loginLabel, at(Gravity.TOP | Gravity.START, 14, 14, 0, 0));
 
-        // Settings gear top right
-        TextView gear = text("⚙", 24, Color.WHITE);
-        gear.setBackground(glass(30, Color.argb(190, 10, 10, 18), Color.argb(140, 255, 255, 255)));
-        gear.setLayoutParams(new FrameLayout.LayoutParams(dp(52), dp(52)));
+        TextView gear = text("MENU", 12, Color.WHITE);
+        gear.setBackground(glass(24, Color.argb(190, 10, 10, 18), Color.argb(140, 255, 255, 255)));
+        gear.setPadding(dp(16), dp(10), dp(16), dp(10));
         gear.setOnClickListener(v -> getParentFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, new SettingsPageFragment())
                 .addToBackStack(null).commit());
         press(gear);
         root.addView(gear, at(Gravity.TOP | Gravity.END, 0, 14, 14, 0));
 
-        // 【entity-Discord¦canonical_name=Discord】 left middle
-        TextView 【entity-discord¦canonical_name=Discord】 = text("🎮", 24, Color.WHITE);
+        TextView chatBtn = text("D", 24, Color.WHITE);
         GradientDrawable dg = new GradientDrawable();
         dg.setShape(GradientDrawable.OVAL);
         dg.setColor(Color.rgb(88, 101, 242));
-        【entity-discord¦canonical_name=Discord】.setBackground(dg);
-        【entity-discord¦canonical_name=Discord】.setLayoutParams(new FrameLayout.LayoutParams(dp(54), dp(54)));
-        【entity-discord¦canonical_name=Discord】.setOnClickListener(v -> openLink(DISCORD_LINK));
-        press(【entity-discord¦canonical_name=Discord】);
-        root.addView(【entity-discord¦canonical_name=Discord】, at(Gravity.START | Gravity.CENTER_VERTICAL, 14, 0, 0, 0));
+        chatBtn.setBackground(dg);
+        chatBtn.setLayoutParams(new FrameLayout.LayoutParams(dp(54), dp(54)));
+        chatBtn.setOnClickListener(v -> openLink(CHAT_LINK));
+        press(chatBtn);
+        root.addView(chatBtn, at(Gravity.START | Gravity.CENTER_VERTICAL, 14, 0, 0, 0));
 
-        // City News bottom left
         LinearLayout news = new LinearLayout(getContext());
         news.setOrientation(LinearLayout.VERTICAL);
         news.setBackground(glass(14, Color.argb(185, 8, 8, 16), Color.rgb(212, 175, 55)));
         news.setPadding(dp(14), dp(8), dp(14), dp(8));
-        TextView nh = text("✦ CITY NEWS", 13, Color.rgb(255, 215, 90));
+        TextView nh = text("CITY NEWS", 13, Color.rgb(255, 215, 90));
         nh.setGravity(Gravity.START);
         TextView nt = text("Prime City RP is coming.\nStay ready.", 11, Color.WHITE);
         nt.setGravity(Gravity.START);
@@ -171,14 +167,13 @@ public class ServersPageFragment extends Fragment {
         news.addView(nt);
         root.addView(news, at(Gravity.BOTTOM | Gravity.START, 14, 0, 0, 16));
 
-        // Bottom center dock
         LinearLayout dock = new LinearLayout(getContext());
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER);
         dock.setBackground(glass(20, Color.argb(150, 5, 5, 12), Color.argb(90, 255, 255, 255)));
         dock.setPadding(dp(8), dp(8), dp(8), dp(8));
 
-        LinearLayout download = tile("⇩", "DOWNLOAD");
+        LinearLayout download = tile("v", "DOWNLOAD");
         download.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(requireActivity(),
@@ -189,20 +184,19 @@ public class ServersPageFragment extends Fragment {
         });
         dock.addView(download);
 
-        LinearLayout coin = tile("◆", "COIN SHOP");
+        LinearLayout coin = tile("$", "COIN SHOP");
         coin.setOnClickListener(v ->
                 Toast.makeText(getContext(), "Coin Shop coming soon", Toast.LENGTH_SHORT).show());
         dock.addView(coin);
 
-        LinearLayout server = tile("●", "OFFLINE");
+        LinearLayout server = tile("O", "OFFLINE");
         serverLabel = (TextView) server.getChildAt(1);
         ((TextView) server.getChildAt(0)).setTextColor(Color.rgb(255, 60, 60));
         dock.addView(server);
 
         root.addView(dock, at(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, 14));
 
-        // Big round gold PLAY bottom right
-        TextView play = text("▶\nPLAY", 18, Color.BLACK);
+        TextView play = text("PLAY", 18, Color.BLACK);
         GradientDrawable pg = new GradientDrawable();
         pg.setShape(GradientDrawable.OVAL);
         pg.setColors(new int[]{Color.rgb(255, 236, 150), Color.rgb(212, 175, 55), Color.rgb(150, 105, 0)});
@@ -267,7 +261,7 @@ public class ServersPageFragment extends Fragment {
         }
         prefs().edit().putString("nick_name", name)
                 .putBoolean("prime_logged_in", true).apply();
-        if (loginLabel != null) loginLabel.setText("♙  " + name.toUpperCase());
+        if (loginLabel != null) loginLabel.setText(name.toUpperCase());
         Toast.makeText(getContext(), "Welcome to Prime City, " + name, Toast.LENGTH_SHORT).show();
         if (after != null) after.run();
     }
