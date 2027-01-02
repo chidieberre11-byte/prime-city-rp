@@ -25,6 +25,7 @@ import androidx.fragment.app.Fragment;
 import com.joom.paranoid.Obfuscate;
 
 import ro.alynsampmobile.launcher.R;
+import ro.alynsampmobile.launcher.utils.SampQuery;
 import ro.alynsampmobile.launcher.utils.Utils;
 
 @Obfuscate
@@ -32,191 +33,249 @@ public class ServersPageFragment extends Fragment {
 
     private static final String SERVER_HOST = "188.127.241.74";
     private static final String SERVER_PORT = "2712";
-    private TextView playerName;
-    private FrameLayout root;
+    private static final String DISCORD_LINK = "https://discord.gg/UXfdpv5dE";
+
+    private TextView loginLabel;
+    private TextView serverLabel;
 
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
-    private TextView label(String text, int size, int color) {
+    private GradientDrawable glass(int radius, int color, int stroke) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(radius));
+        g.setColor(color);
+        if (stroke != 0) g.setStroke(dp(1), stroke);
+        return g;
+    }
+
+    private TextView text(String s, int size, int color) {
         TextView t = new TextView(getContext());
-        t.setText(text);
+        t.setText(s);
         t.setTextSize(size);
         t.setTextColor(color);
         t.setTypeface(null, Typeface.BOLD);
         t.setGravity(Gravity.CENTER);
+        t.setShadowLayer(6, 0, 2, Color.BLACK);
         return t;
     }
 
-    private ImageView icon(int res, int size) {
-        ImageView i = new ImageView(getContext());
-        i.setImageResource(res);
-        i.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        i.setLayoutParams(new FrameLayout.LayoutParams(dp(size), dp(size)));
-        return i;
-    }
-
-    private void place(View v, int gravity, int l, int t, int r, int b) {
-        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) v.getLayoutParams();
-        if (p == null) p = new FrameLayout.LayoutParams(
+    private FrameLayout.LayoutParams at(int gravity, int l, int t, int r, int b) {
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         p.gravity = gravity;
         p.setMargins(dp(l), dp(t), dp(r), dp(b));
-        root.addView(v, p);
+        return p;
+    }
+
+    private void press(View v) {
+        v.setOnTouchListener((view, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                view.setScaleX(0.94f); view.setScaleY(0.94f);
+            } else if (e.getAction() == android.view.MotionEvent.ACTION_UP
+                    || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                view.setScaleX(1f); view.setScaleY(1f);
+            }
+            return false;
+        });
+    }
+
+    private LinearLayout tile(String icon, String label) {
+        LinearLayout box = new LinearLayout(getContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackground(glass(14, Color.argb(190, 10, 10, 18), Color.argb(120, 255, 255, 255)));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(72), dp(60));
+        p.setMargins(dp(5), 0, dp(5), 0);
+        box.setLayoutParams(p);
+        box.addView(text(icon, 22, Color.WHITE));
+        TextView l = text(label, 9, Color.WHITE);
+        box.addView(l);
+        press(box);
+        return box;
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        root = new FrameLayout(getContext());
-        root.setBackgroundColor(Color.rgb(10, 10, 10));
-        hideBottomBar();
+        FrameLayout root = new FrameLayout(getContext());
 
-        TextView logo = label("PRIME CITY RP", 30, Color.rgb(212, 175, 55));
-        place(logo, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 14, 0, 0);
+        ImageView bg = new ImageView(getContext());
+        bg.setImageResource(R.drawable.prime_home_bg);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(bg, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        String nick = requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
-                .getString("nick_name", "");
-        playerName = label(nick.isEmpty() ? "Tap to set name" : nick, 16, Color.WHITE);
-        playerName.setOnClickListener(v -> askNickname(null));
-        place(playerName, Gravity.TOP | Gravity.START, 16, 16, 0, 0);
+        View shade = new View(getContext());
+        shade.setBackgroundColor(Color.argb(45, 0, 0, 0));
+        root.addView(shade, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ImageView settings = icon(R.drawable.icon_settings, 62);
-        settings.setOnClickListener(v -> getParentFragmentManager().beginTransaction()
+        // Logo top center
+        LinearLayout logoBox = new LinearLayout(getContext());
+        logoBox.setOrientation(LinearLayout.VERTICAL);
+        logoBox.setGravity(Gravity.CENTER);
+        logoBox.addView(text("PRIME CITY RP", 34, Color.rgb(255, 215, 90)));
+        logoBox.addView(text("R O L E P L A Y", 12, Color.WHITE));
+        TextView ready = text("●  GAME DATA READY", 11, Color.rgb(255, 215, 90));
+        ready.setBackground(glass(20, Color.argb(170, 0, 0, 0), Color.rgb(212, 175, 55)));
+        ready.setPadding(dp(14), dp(4), dp(14), dp(4));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = dp(6);
+        ready.setLayoutParams(rp);
+        logoBox.addView(ready);
+        root.addView(logoBox, at(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 10, 0, 0));
+
+        // LOGIN top left
+        String nick = prefs().getString("nick_name", "");
+        boolean logged = prefs().getBoolean("prime_logged_in", false);
+        loginLabel = text("♙  " + (logged && !nick.isEmpty() ? nick.toUpperCase() : "LOGIN"), 14, Color.WHITE);
+        loginLabel.setBackground(glass(24, Color.argb(190, 10, 10, 18), Color.argb(140, 255, 255, 255)));
+        loginLabel.setPadding(dp(18), dp(10), dp(18), dp(10));
+        loginLabel.setOnClickListener(v -> showLogin(null));
+        press(loginLabel);
+        root.addView(loginLabel, at(Gravity.TOP | Gravity.START, 14, 14, 0, 0));
+
+        // Settings gear top right
+        TextView gear = text("⚙", 24, Color.WHITE);
+        gear.setBackground(glass(30, Color.argb(190, 10, 10, 18), Color.argb(140, 255, 255, 255)));
+        gear.setLayoutParams(new FrameLayout.LayoutParams(dp(52), dp(52)));
+        gear.setOnClickListener(v -> getParentFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, new SettingsPageFragment())
                 .addToBackStack(null).commit());
-        place(settings, Gravity.TOP | Gravity.END, 0, 52, 14, 0);
+        press(gear);
+        root.addView(gear, at(Gravity.TOP | Gravity.END, 0, 14, 14, 0));
 
-        ImageView discord = icon(R.drawable.icon_discord, 68);
-        discord.setOnClickListener(v -> openScreen("DISCORD", R.drawable.icon_discord,
-                "Join the Prime City RP community", "JOIN DISCORD",
-                () -> startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://discord.gg/UXfdpv5dE")))));
-        place(discord, Gravity.BOTTOM | Gravity.START, 14, 0, 0, 96);
+        // 【entity-Discord¦canonical_name=Discord】 left middle
+        TextView 【entity-discord¦canonical_name=Discord】 = text("🎮", 24, Color.WHITE);
+        GradientDrawable dg = new GradientDrawable();
+        dg.setShape(GradientDrawable.OVAL);
+        dg.setColor(Color.rgb(88, 101, 242));
+        【entity-discord¦canonical_name=Discord】.setBackground(dg);
+        【entity-discord¦canonical_name=Discord】.setLayoutParams(new FrameLayout.LayoutParams(dp(54), dp(54)));
+        【entity-discord¦canonical_name=Discord】.setOnClickListener(v -> openLink(DISCORD_LINK));
+        press(【entity-discord¦canonical_name=Discord】);
+        root.addView(【entity-discord¦canonical_name=Discord】, at(Gravity.START | Gravity.CENTER_VERTICAL, 14, 0, 0, 0));
 
-        ImageView download = icon(R.drawable.icon_download, 68);
-        download.setOnClickListener(v -> openScreen("DOWNLOAD RESOURCES", R.drawable.icon_download,
-                "Download game files before playing", "DOWNLOAD",
-                () -> {
-                    try {
-                        startActivity(new Intent(requireActivity(),
-                                Class.forName("ro.alynsampmobile.launcher.UpdateActivity")));
-                    } catch (Exception e) {
-                        Toast.makeText(getContext(), "Download not ready", Toast.LENGTH_LONG).show();
-                    }
-                }));
-        place(download, Gravity.BOTTOM | Gravity.START, 14, 0, 0, 16);
+        // City News bottom left
+        LinearLayout news = new LinearLayout(getContext());
+        news.setOrientation(LinearLayout.VERTICAL);
+        news.setBackground(glass(14, Color.argb(185, 8, 8, 16), Color.rgb(212, 175, 55)));
+        news.setPadding(dp(14), dp(8), dp(14), dp(8));
+        TextView nh = text("✦ CITY NEWS", 13, Color.rgb(255, 215, 90));
+        nh.setGravity(Gravity.START);
+        TextView nt = text("Prime City RP is coming.\nStay ready.", 11, Color.WHITE);
+        nt.setGravity(Gravity.START);
+        news.addView(nh);
+        news.addView(nt);
+        root.addView(news, at(Gravity.BOTTOM | Gravity.START, 14, 0, 0, 16));
 
-        ImageView server = icon(R.drawable.icon_server, 104);
-        server.setOnClickListener(v -> openScreen("PRIME CITY RP", R.drawable.icon_server,
-                "Nigeria Roleplay Server\nStatus: Online", "PLAY", this::playGame));
-        place(server, Gravity.BOTTOM | Gravity.END, 0, 0, 16, 16);
+        // Bottom center dock
+        LinearLayout dock = new LinearLayout(getContext());
+        dock.setOrientation(LinearLayout.HORIZONTAL);
+        dock.setGravity(Gravity.CENTER);
+        dock.setBackground(glass(20, Color.argb(150, 5, 5, 12), Color.argb(90, 255, 255, 255)));
+        dock.setPadding(dp(8), dp(8), dp(8), dp(8));
 
+        LinearLayout download = tile("⇩", "DOWNLOAD");
+        download.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(requireActivity(),
+                        Class.forName("ro.alynsampmobile.launcher.UpdateActivity")));
+            } catch (Exception e) {
+                Toast.makeText(getContext(), "Download resources first", Toast.LENGTH_LONG).show();
+            }
+        });
+        dock.addView(download);
+
+        LinearLayout coin = tile("◆", "COIN SHOP");
+        coin.setOnClickListener(v ->
+                Toast.makeText(getContext(), "Coin Shop coming soon", Toast.LENGTH_SHORT).show());
+        dock.addView(coin);
+
+        LinearLayout server = tile("●", "OFFLINE");
+        serverLabel = (TextView) server.getChildAt(1);
+        ((TextView) server.getChildAt(0)).setTextColor(Color.rgb(255, 60, 60));
+        dock.addView(server);
+
+        root.addView(dock, at(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, 14));
+
+        // Big round gold PLAY bottom right
+        TextView play = text("▶\nPLAY", 18, Color.BLACK);
+        GradientDrawable pg = new GradientDrawable();
+        pg.setShape(GradientDrawable.OVAL);
+        pg.setColors(new int[]{Color.rgb(255, 236, 150), Color.rgb(212, 175, 55), Color.rgb(150, 105, 0)});
+        pg.setStroke(dp(3), Color.rgb(255, 243, 176));
+        play.setBackground(pg);
+        play.setLayoutParams(new FrameLayout.LayoutParams(dp(92), dp(92)));
+        play.setOnClickListener(v -> playGame());
+        press(play);
+        root.addView(play, at(Gravity.BOTTOM | Gravity.END, 0, 0, 18, 16));
+
+        prefs().edit().putBoolean("offline_mode", false).apply();
+        checkServer(server);
         return root;
     }
 
-    private void openScreen(String title, int iconRes, String text,
-                            String actionText, Runnable action) {
-        FrameLayout screen = new FrameLayout(getContext());
-        screen.setBackgroundColor(Color.rgb(8, 8, 8));
+    private SharedPreferences prefs() {
+        return requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+    }
 
-        TextView back = label("< BACK", 16, Color.rgb(212, 175, 55));
-        back.setPadding(dp(12), dp(8), dp(12), dp(8));
-        back.setOnClickListener(v -> root.removeView(screen));
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bp.gravity = Gravity.TOP | Gravity.START;
-        bp.setMargins(dp(12), dp(12), 0, 0);
-        screen.addView(back, bp);
+    private void openLink(String link) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
+        } catch (Exception e) {
+            Toast.makeText(getContext(), link, Toast.LENGTH_LONG).show();
+        }
+    }
 
+    private void showLogin(Runnable after) {
         LinearLayout box = new LinearLayout(getContext());
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        box.setPadding(dp(28), dp(20), dp(28), dp(20));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(18, 18, 18));
-        bg.setCornerRadius(dp(18));
-        bg.setStroke(dp(2), Color.rgb(212, 175, 55));
-        box.setBackground(bg);
+        box.setPadding(dp(20), dp(10), dp(20), dp(10));
+        EditText name = new EditText(getContext());
+        name.setHint("Username");
+        name.setText(prefs().getString("nick_name", ""));
+        EditText pass = new EditText(getContext());
+        pass.setHint("Password");
+        pass.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        box.addView(name);
+        box.addView(pass);
 
-        ImageView img = new ImageView(getContext());
-        img.setImageResource(iconRes);
-        img.setLayoutParams(new LinearLayout.LayoutParams(dp(82), dp(82)));
-        box.addView(img);
-
-        box.addView(label(title, 24, Color.rgb(212, 175, 55)));
-        TextView info = label(text, 16, Color.WHITE);
-        info.setPadding(0, dp(8), 0, dp(14));
-        box.addView(info);
-
-        TextView btn = label(actionText, 18, Color.BLACK);
-        GradientDrawable bb = new GradientDrawable();
-        bb.setColor(Color.rgb(212, 175, 55));
-        bb.setCornerRadius(dp(12));
-        btn.setBackground(bb);
-        btn.setLayoutParams(new LinearLayout.LayoutParams(dp(250), dp(54)));
-        btn.setOnClickListener(v -> action.run());
-        box.addView(btn);
-
-        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cp.gravity = Gravity.CENTER;
-        screen.addView(box, cp);
-
-        root.addView(screen, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    private void hideBottomBar() {
-        if (getActivity() == null) return;
-        View decor = getActivity().getWindow().getDecorView();
-        decor.post(() -> hideNav(decor));
-    }
-
-    private void hideNav(View v) {
-        String name = v.getClass().getName();
-        if (name.contains("BottomNavigationView") || name.contains("NavigationBarView")) {
-            v.setVisibility(View.GONE);
-            return;
-        }
-        if (v instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) hideNav(g.getChildAt(i));
-        }
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        hideBottomBar();
-    }
-
-    private void askNickname(Runnable after) {
-        EditText input = new EditText(getContext());
-        input.setHint("Player name, example Destiny_Chinaza");
         new AlertDialog.Builder(getContext())
-                .setTitle("Player Name")
-                .setView(input)
-                .setPositiveButton("Save", (d, w) -> {
-                    String name = input.getText().toString().trim();
-                    if (name.isEmpty() || name.length() > 24) {
-                        Toast.makeText(getContext(), "Name must be 1 to 24 characters", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
-                            .edit().putString("nick_name", name).apply();
-                    if (playerName != null) playerName.setText(name);
-                    if (after != null) after.run();
-                })
+                .setTitle("PRIME CITY RP")
+                .setMessage(after != null ? "Please login or register first to play" : "Login to your account")
+                .setView(box)
+                .setPositiveButton("LOGIN", (d, w) -> saveLogin(name, pass, after))
+                .setNeutralButton("REGISTER", (d, w) -> saveLogin(name, pass, after))
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
+    private void saveLogin(EditText nameInput, EditText passInput, Runnable after) {
+        String name = nameInput.getText().toString().trim();
+        String pass = passInput.getText().toString();
+        if (name.length() < 3 || name.length() > 24) {
+            Toast.makeText(getContext(), "Username must be 3 to 24 characters", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (pass.length() < 4) {
+            Toast.makeText(getContext(), "Password must be at least 4 characters", Toast.LENGTH_LONG).show();
+            return;
+        }
+        prefs().edit().putString("nick_name", name)
+                .putBoolean("prime_logged_in", true).apply();
+        if (loginLabel != null) loginLabel.setText("♙  " + name.toUpperCase());
+        Toast.makeText(getContext(), "Welcome to Prime City, " + name, Toast.LENGTH_SHORT).show();
+        if (after != null) after.run();
+    }
+
     private void playGame() {
-        String nick = requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
-                .getString("nick_name", "");
-        if (nick.isEmpty()) {
-            askNickname(this::playGame);
+        if (!prefs().getBoolean("prime_logged_in", false)
+                || prefs().getString("nick_name", "").isEmpty()) {
+            showLogin(this::playGame);
             return;
         }
         if (!Utils.isOnline(requireActivity())) {
@@ -233,15 +292,33 @@ public class ServersPageFragment extends Fragment {
         edit.putString("port", SERVER_PORT);
         edit.putString("password", "");
         edit.apply();
-        requireActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
-                .edit().putBoolean("offline_mode", false).apply();
+        prefs().edit().putBoolean("offline_mode", false).apply();
         Utils.saveSettings(requireActivity());
         try {
             Intent intent = new Intent(requireActivity(), ro.alynsampmobile.game.SAMP.class);
             intent.putExtra("extra_check", "alynsampmobile1337");
             requireActivity().startActivity(intent);
         } catch (Exception e) {
-            Toast.makeText(getContext(), "Download resources first", Toast.LENGTH_LONG).show();
+            Toast.makeText(getContext(),
+                    "Game files not downloaded yet. Tap DOWNLOAD first.", Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void checkServer(LinearLayout serverTile) {
+        new Thread(() -> {
+            try {
+                SampQuery query = new SampQuery(SERVER_HOST, Integer.parseInt(SERVER_PORT));
+                if (query.isOnline()) {
+                    String[] info = query.getInfo();
+                    if (getActivity() != null) getActivity().runOnUiThread(() -> {
+                        ((TextView) serverTile.getChildAt(0)).setTextColor(Color.rgb(60, 255, 90));
+                        if (serverLabel != null)
+                            serverLabel.setText("ONLINE " + info[1] + "/" + info[2]);
+                    });
+                }
+                query.close();
+            } catch (Exception ignored) {
+            }
+        }).start();
     }
 }
